@@ -43,24 +43,11 @@ Parameters:
     Type: String
     Default: '500'
     Description: Maximum number of upload attempts allowed per grant.
-  AbuseMetricNamespace:
-    Type: String
-    Default: Zoolanding/ImageUpload
-    Description: CloudWatch custom metric namespace for denied upload grants.
-  UploadGrantDeniedAlarmThreshold:
-    Type: Number
-    Default: 5
-    Description: Denied upload grant attempts in 5 minutes before alerting.
   UploadAbuseTopicName:
     Type: String
     Default: zoolanding-image-upload-abuse-alerts
     AllowedPattern: '^[A-Za-z0-9_-]{1,256}$'
     Description: SNS topic name for upload-abuse alerts.
-  UploadGrantDeniedAlarmName:
-    Type: String
-    Default: zoolanding-image-upload-grant-denied
-    AllowedPattern: '^[A-Za-z0-9_-]{1,255}$'
-    Description: CloudWatch alarm name for denied upload grants.
   AbuseNotificationEmail1:
     Type: String
     Default: ''
@@ -284,8 +271,6 @@ Resources:
             Ref: UploadGrantDefaultUsageLimit
           UPLOAD_GRANT_MAX_USAGE_LIMIT:
             Ref: UploadGrantMaxUsageLimit
-          ABUSE_METRIC_NAMESPACE:
-            Ref: AbuseMetricNamespace
           PUBLIC_FILE_CACHE_CONTROL:
             Ref: PublicFileCacheControl
           DEFAULT_IMAGE_MAX_WIDTH: '2048'
@@ -318,14 +303,6 @@ Resources:
                 Fn::GetAtt:
                   - UploadGrantsTable
                   - Arn
-            - Effect: Allow
-              Action:
-                - cloudwatch:PutMetricData
-              Resource: '*'
-              Condition:
-                StringEquals:
-                  'cloudwatch:namespace':
-                    Ref: AbuseMetricNamespace
       Events:
         ImageUploadPost:
           Type: Api
@@ -540,28 +517,6 @@ Resources:
         Ref: ThnPrivateImageUploadV2Function.Alias
       Principal:
         Fn::Sub: arn:${AWS::Partition}:iam::${AWS::AccountId}:role/zlp-thn-ch-test-authoring
-
-  UploadGrantDeniedAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Properties:
-      AlarmName:
-        Ref: UploadGrantDeniedAlarmName
-      AlarmDescription: Denied Zoolanding image upload grant attempts crossed the abuse threshold.
-      Namespace:
-        Ref: AbuseMetricNamespace
-      MetricName: UploadGrantDenied
-      Statistic: Sum
-      Period: 300
-      EvaluationPeriods: 1
-      DatapointsToAlarm: 1
-      Threshold:
-        Ref: UploadGrantDeniedAlarmThreshold
-      ComparisonOperator: GreaterThanOrEqualToThreshold
-      TreatMissingData: notBreaching
-      AlarmActions:
-        - Ref: UploadAbuseTopic
-      OKActions:
-        - Ref: UploadAbuseTopic
 
 Outputs:
   ApiUrl:

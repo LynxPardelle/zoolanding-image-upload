@@ -10,15 +10,15 @@ class TestStackIsolationTests(unittest.TestCase):
         template = (ROOT / "template.yaml").read_text(encoding="utf-8")
         samconfig = (ROOT / "samconfig.toml").read_text(encoding="utf-8")
 
+        self.assertNotIn("AWS::CloudWatch::Alarm", template)
+        self.assertNotIn("cloudwatch:PutMetricData", template)
+        self.assertNotIn("UploadGrantDeniedAlarm", samconfig)
         self.assertIn("UploadAbuseTopicName:", template)
         self.assertIn("Ref: UploadAbuseTopicName", template)
-        self.assertIn("UploadGrantDeniedAlarmName:", template)
-        self.assertIn("Ref: UploadGrantDeniedAlarmName", template)
         self.assertIn("[test.deploy.parameters]", samconfig)
         self.assertIn('stack_name = "zoolanding-image-upload-test"', samconfig)
         self.assertIn("UploadGrantsTableName=zoolanding-image-upload-grants-test", samconfig)
         self.assertIn("UploadAbuseTopicName=zoolanding-image-upload-abuse-alerts-test", samconfig)
-        self.assertIn("UploadGrantDeniedAlarmName=zoolanding-image-upload-grant-denied-test", samconfig)
         self.assertIn("ProvisionThnPrivateUploadV2State=false", samconfig)
         self.assertIn("EnableThnPrivateUploadV2=false", samconfig)
 
