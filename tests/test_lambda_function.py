@@ -72,7 +72,7 @@ class ImageUploadGrantTests(unittest.TestCase):
         target.UPLOAD_GRANTS_TABLE_NAME = self.previous_table_name
 
     def test_presign_requires_upload_grant(self):
-        with patch.object(target, "_emit_denied_metric") as metric:
+        with patch.object(target, "_log_denied_grant") as metric:
             response = target.lambda_handler(api_event({
                 "domain": "example.com",
                 "pageId": "shared",
@@ -110,7 +110,7 @@ class ImageUploadGrantTests(unittest.TestCase):
 
     def test_public_presign_path_cannot_issue_upload_grant(self):
         with patch.object(target, "get_table") as get_table, \
-            patch.object(target, "_emit_denied_metric"):
+            patch.object(target, "_log_denied_grant"):
             response = target.lambda_handler(api_event({
                 "action": "issueUploadGrant",
                 "domain": "example.com",
@@ -179,7 +179,7 @@ class ImageUploadGrantTests(unittest.TestCase):
         token = "grant-token"
         table = FakeGrantTable(grant_item(token, domain="other.example"))
         with patch.object(target, "get_table", return_value=table), \
-            patch.object(target, "_emit_denied_metric") as metric:
+            patch.object(target, "_log_denied_grant") as metric:
             response = target.lambda_handler(api_event({
                 "domain": "example.com",
                 "pageId": "shared",

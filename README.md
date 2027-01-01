@@ -9,14 +9,13 @@ This Lambda uploads public image assets only when a caller presents a temporary 
 - Return a presigned `PUT` URL only when the grant allows direct-to-S3 upload.
 - Optionally accept `imageBase64`, resize/compress when Pillow is packaged, and upload the bytes to S3.
 - Return the final public URL that the frontend can save into config payloads.
-- Emit abuse metrics for denied grant attempts.
+- Log denied grants without publishing per-reason custom metrics.
 
 ## AWS dependencies
 
 - S3 bucket: `zoolandingpage-public-files`
 - API Gateway: `POST /image-upload/presign`
 - DynamoDB table for hashed upload grants and TTL
-- CloudWatch metrics and alarm for denied grants
 - Optional SNS email subscriptions for upload-abuse notifications
 - CloudWatch Logs
 
@@ -32,7 +31,6 @@ This Lambda uploads public image assets only when a caller presents a temporary 
 - `UPLOAD_GRANT_MAX_BYTES`
 - `UPLOAD_GRANT_DEFAULT_USAGE_LIMIT`
 - `UPLOAD_GRANT_MAX_USAGE_LIMIT`
-- `ABUSE_METRIC_NAMESPACE`
 - `PUBLIC_FILE_CACHE_CONTROL`
 - `DEFAULT_IMAGE_MAX_WIDTH`
 - `DEFAULT_IMAGE_MAX_HEIGHT`

@@ -21,7 +21,6 @@ from zoolanding_lambda_common import (
     bad_request,
     conflict,
     forbidden,
-    get_cloudwatch_client,
     get_header_value,
     get_request_id,
     get_s3_client,
@@ -49,7 +48,6 @@ UPLOAD_GRANT_DEFAULT_MAX_BYTES = int(os.getenv("UPLOAD_GRANT_DEFAULT_MAX_BYTES",
 UPLOAD_GRANT_MAX_BYTES = int(os.getenv("UPLOAD_GRANT_MAX_BYTES", str(15 * 1024 * 1024)))
 UPLOAD_GRANT_DEFAULT_USAGE_LIMIT = int(os.getenv("UPLOAD_GRANT_DEFAULT_USAGE_LIMIT", "25"))
 UPLOAD_GRANT_MAX_USAGE_LIMIT = int(os.getenv("UPLOAD_GRANT_MAX_USAGE_LIMIT", "500"))
-ABUSE_METRIC_NAMESPACE = os.getenv("ABUSE_METRIC_NAMESPACE", "Zoolanding/ImageUpload")
 DEFAULT_IMAGE_MAX_WIDTH = int(os.getenv("DEFAULT_IMAGE_MAX_WIDTH", "2048"))
 DEFAULT_IMAGE_MAX_HEIGHT = int(os.getenv("DEFAULT_IMAGE_MAX_HEIGHT", "2048"))
 PUBLIC_FILE_CACHE_CONTROL = os.getenv("PUBLIC_FILE_CACHE_CONTROL", "public,max-age=31536000,immutable")
@@ -376,34 +374,13 @@ def _extract_upload_grant_token(event: Dict[str, Any], payload: Dict[str, Any]) 
     return str(payload.get("uploadGrant") or "").strip()
 
 
-def _emit_denied_metric(reason: str, request_id: str, domain: str = "") -> None:
+def _log_denied_grant(reason: str, request_id: str, domain: str = "") -> None:
     safe_reason = sanitize_key_segment(reason, fallback="denied")[:120]
     log("WARNING", "Upload grant denied", requestId=request_id, reason=safe_reason, domain=domain)
-    if DRY_RUN or not ABUSE_METRIC_NAMESPACE:
-        return
-    try:
-        get_cloudwatch_client().put_metric_data(
-            Namespace=ABUSE_METRIC_NAMESPACE,
-            MetricData=[
-                {
-                    "MetricName": "UploadGrantDenied",
-                    "Value": 1,
-                    "Unit": "Count",
-                },
-                {
-                    "MetricName": "UploadGrantDeniedByReason",
-                    "Dimensions": [{"Name": "Reason", "Value": safe_reason}],
-                    "Value": 1,
-                    "Unit": "Count",
-                },
-            ],
-        )
-    except Exception as exc:
-        log("ERROR", "Failed to publish upload denial metric", requestId=request_id, reason=safe_reason, error=str(exc))
 
 
 def _denied_response(status: str, message: str, reason: str, request_id: str, domain: str = "") -> Dict[str, Any]:
-    _emit_denied_metric(reason, request_id, domain)
+    _log_denied_grant(reason, request_id, domain)
     if status == "unauthorized":
         return unauthorized(message, code=reason, requestId=request_id)
     return forbidden(message, code=reason, requestId=request_id)

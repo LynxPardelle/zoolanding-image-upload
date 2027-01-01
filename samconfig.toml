@@ -18,10 +18,7 @@ parameter_overrides = [
   "UploadGrantMaxBytes=15728640",
   "UploadGrantDefaultUsageLimit=25",
   "UploadGrantMaxUsageLimit=500",
-  "AbuseMetricNamespace=Zoolanding/ImageUpload",
-  "UploadGrantDeniedAlarmThreshold=5",
   "UploadAbuseTopicName=zoolanding-image-upload-abuse-alerts",
-  "UploadGrantDeniedAlarmName=zoolanding-image-upload-grant-denied",
   "PublicFileCacheControl=public,max-age=31536000,immutable",
   "LogLevel=INFO"
 ]
@@ -44,10 +41,7 @@ parameter_overrides = [
   "UploadGrantMaxBytes=15728640",
   "UploadGrantDefaultUsageLimit=25",
   "UploadGrantMaxUsageLimit=500",
-  "AbuseMetricNamespace=Zoolanding/ImageUpload/Test",
-  "UploadGrantDeniedAlarmThreshold=5",
   "UploadAbuseTopicName=zoolanding-image-upload-abuse-alerts-test",
-  "UploadGrantDeniedAlarmName=zoolanding-image-upload-grant-denied-test",
   "PublicFileCacheControl=public,max-age=31536000,immutable",
   "LogLevel=INFO",
   "ProvisionThnPrivateUploadV2State=false",
